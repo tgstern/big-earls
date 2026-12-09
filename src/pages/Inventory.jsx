@@ -8,6 +8,17 @@ export default function Inventory() {
   const [approved, setApproved] = useState(false)
   const shown = type === 'All' ? vehicles : vehicles.filter((v) => v.type === type)
 
+  function changeType(newType) {
+    setType(newType)
+    const filtered = newType === 'All' ? vehicles : vehicles.filter((v) => v.type === newType)
+    // Records which vehicle type a visitor filtered to and how many vehicles matched
+    pendo.track('inventory_filtered', {
+      type: newType,
+      resultsCount: filtered.length,
+      totalCount: vehicles.length,
+    })
+  }
+
   function applyForFinancing() {
     if (approved) return
     setApproved(true)
@@ -20,7 +31,7 @@ export default function Inventory() {
       <div className="toolbar">
         <label>
           Show me:
-          <select id="filter-type" value={type} onChange={(e) => setType(e.target.value)}>
+          <select id="filter-type" value={type} onChange={(e) => changeType(e.target.value)}>
             {types.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
